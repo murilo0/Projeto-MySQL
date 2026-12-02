@@ -8,7 +8,7 @@ import java.util.List;
 public class ProdutoDAO {
 
     public void inserir(Produto p) throws SQLException {
-        String sql = "INSERT INTO produto (codigo, descricao, preco, estoque) ""VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO produto (codigo, descricao, preco, estoque) VALUES (?, ?, ?, ?)";
 
         try (Connection con = Conexao.getConexao();
              PreparedStatement ps = con.prepareStatement(sql)) {
