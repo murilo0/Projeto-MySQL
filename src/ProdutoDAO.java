@@ -1,3 +1,4 @@
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -25,8 +26,7 @@ public class ProdutoDAO {
     public List<Produto> listar() throws SQLException {
         List<Produto> lista = new ArrayList<>();
 
-        String sql = "SELECT id, codigo, descricao, preco, estoque "
-                   + "FROM produto ORDER BY codigo";
+        String sql = "SELECT id, codigo, descricao, preco, estoque FROM produto ORDER BY id";
 
         try (Connection con = Conexao.getConexao();
              PreparedStatement ps = con.prepareStatement(sql);
@@ -49,8 +49,7 @@ public class ProdutoDAO {
     }
 
     public int atualizar(Produto p) throws SQLException {
-        String sql = "UPDATE produto SET descricao = ?, preco = ?, estoque = ? "
-                   + "WHERE id = ?";
+        String sql = "UPDATE produto SET descricao = ?, preco = ?, estoque = ? WHERE id = ?";
 
         try (Connection con = Conexao.getConexao();
              PreparedStatement ps = con.prepareStatement(sql)) {
