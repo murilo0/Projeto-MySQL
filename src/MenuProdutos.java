@@ -16,7 +16,9 @@ public class MenuProdutos {
         do {
             System.out.println();
             System.out.println("=== PRODUTOS — EMPRESA A ===");
-            System.out.println("1-Cadastrar 2-Listar 3-Alterar 4-Excluir 5-Valor do estoque 0-Sair");
+            System.out.println("1-Cadastrar 2-Listar 3-Alterar 4-Excluir");
+            System.out.println("5-Valor do estoque 6-Estoque baixo 0-Sair");
+
             opcao = lerInteiro("Opção: ");
 
             try {
@@ -36,6 +38,9 @@ public class MenuProdutos {
                     case 5:
                         valorTotalEstoque();
                         break;
+                    case 6:
+                        estoqueBaixo();
+                        break;
                     case 0:
                         System.out.println("Fim do programa.");
                         break;
@@ -45,6 +50,7 @@ public class MenuProdutos {
             } catch (SQLException e) {
                 System.out.println("Erro no banco de dados: " + e.getMessage());
             }
+
         } while (opcao != 0);
     }
 
@@ -82,6 +88,7 @@ public class MenuProdutos {
         int estoque = lerInteiro("Novo estoque: ");
 
         Produto p = new Produto(id, "", descricao, preco, estoque);
+
         if (dao.atualizar(p) > 0) {
             System.out.println("Produto alterado!");
         } else {
@@ -105,9 +112,35 @@ public class MenuProdutos {
     static void valorTotalEstoque() throws SQLException {
         double total = dao.valorTotalEstoque();
 
-        NumberFormat formato = NumberFormat.getCurrencyInstance(new Locale("pt", "BR"));
+        NumberFormat formato = NumberFormat.getCurrencyInstance(
+                new Locale("pt", "BR"));
 
         System.out.println("Valor total do estoque: " + formato.format(total));
+    }
+
+    static void estoqueBaixo() throws SQLException {
+        int limite = lerInteiro("Mostrar produtos com estoque abaixo de: ");
+
+        List<Produto> produtos = dao.listarEstoqueBaixo(limite);
+
+        System.out.println();
+        System.out.println("=== PRODUTOS COM ESTOQUE BAIXO ===");
+
+        if (produtos.isEmpty()) {
+            System.out.println("Nenhum produto encontrado abaixo desse limite.");
+            return;
+        }
+
+        System.out.printf("%-4s %-9s %-28s %10s %8s%n",
+                "ID", "Código", "Descrição", "Preço", "Estoque");
+
+        for (Produto p : produtos) {
+            System.out.printf("%-4d %-9s %-28s %10.2f %8d%n",
+                    p.getId(), p.getCodigo(), p.getDescricao(),
+                    p.getPreco(), p.getEstoque());
+        }
+
+        System.out.println(produtos.size() + " produto(s) encontrado(s).");
     }
 
     static String lerTexto(String pergunta) {
@@ -128,7 +161,8 @@ public class MenuProdutos {
     static double lerDecimal(String pergunta) {
         while (true) {
             try {
-                return Double.parseDouble(lerTexto(pergunta).replace(",", "."));
+                return Double.parseDouble(
+                        lerTexto(pergunta).replace(",", "."));
             } catch (NumberFormatException e) {
                 System.out.println("Digite um número, por exemplo 37,50.");
             }
