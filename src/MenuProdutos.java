@@ -1,6 +1,9 @@
+
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Scanner;
+import java.text.NumberFormat;
+import java.util.Locale;
 
 public class MenuProdutos {
 
@@ -13,8 +16,7 @@ public class MenuProdutos {
         do {
             System.out.println();
             System.out.println("=== PRODUTOS — EMPRESA A ===");
-            System.out.println("1-Cadastrar 2-Listar 3-Alterar 4-Excluir 0-Sair");
-
+            System.out.println("1-Cadastrar 2-Listar 3-Alterar 4-Excluir 5-Valor do estoque 0-Sair");
             opcao = lerInteiro("Opção: ");
 
             try {
@@ -31,6 +33,9 @@ public class MenuProdutos {
                     case 4:
                         excluir();
                         break;
+                    case 5:
+                        valorTotalEstoque();
+                        break;
                     case 0:
                         System.out.println("Fim do programa.");
                         break;
@@ -40,7 +45,6 @@ public class MenuProdutos {
             } catch (SQLException e) {
                 System.out.println("Erro no banco de dados: " + e.getMessage());
             }
-
         } while (opcao != 0);
     }
 
@@ -78,7 +82,6 @@ public class MenuProdutos {
         int estoque = lerInteiro("Novo estoque: ");
 
         Produto p = new Produto(id, "", descricao, preco, estoque);
-
         if (dao.atualizar(p) > 0) {
             System.out.println("Produto alterado!");
         } else {
@@ -97,6 +100,14 @@ public class MenuProdutos {
                 System.out.println("Nenhum produto com o ID " + id + ".");
             }
         }
+    }
+
+    static void valorTotalEstoque() throws SQLException {
+        double total = dao.valorTotalEstoque();
+
+        NumberFormat formato = NumberFormat.getCurrencyInstance(new Locale("pt", "BR"));
+
+        System.out.println("Valor total do estoque: " + formato.format(total));
     }
 
     static String lerTexto(String pergunta) {

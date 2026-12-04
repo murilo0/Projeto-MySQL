@@ -13,7 +13,6 @@ public class ProdutoDAO {
 
         try (Connection con = Conexao.getConexao();
              PreparedStatement ps = con.prepareStatement(sql)) {
-
             ps.setString(1, p.getCodigo());
             ps.setString(2, p.getDescricao());
             ps.setDouble(3, p.getPreco());
@@ -27,7 +26,6 @@ public class ProdutoDAO {
         List<Produto> lista = new ArrayList<>();
 
         String sql = "SELECT id, codigo, descricao, preco, estoque FROM produto ORDER BY id";
-
         try (Connection con = Conexao.getConexao();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -40,7 +38,6 @@ public class ProdutoDAO {
                     rs.getDouble("preco"),
                     rs.getInt("estoque")
                 );
-
                 lista.add(p);
             }
         }
@@ -53,7 +50,6 @@ public class ProdutoDAO {
 
         try (Connection con = Conexao.getConexao();
              PreparedStatement ps = con.prepareStatement(sql)) {
-
             ps.setString(1, p.getDescricao());
             ps.setDouble(2, p.getPreco());
             ps.setInt(3, p.getEstoque());
@@ -70,8 +66,22 @@ public class ProdutoDAO {
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, id);
-
             return ps.executeUpdate();
         }
+    }
+
+    public double valorTotalEstoque() throws SQLException {
+        String sql = "SELECT SUM(preco * estoque) AS total FROM produto";
+
+        try (Connection con = Conexao.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            if (rs.next()) {
+                return rs.getDouble("total");
+            }
+        }
+
+        return 0;
     }
 }
