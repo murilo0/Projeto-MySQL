@@ -1,4 +1,3 @@
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -48,6 +47,30 @@ public class ProdutoDAO {
         return lista;
     }
 
+    public Produto buscarPorCodigo(String codigo) throws SQLException {
+        String sql = "SELECT id, codigo, descricao, preco, estoque FROM produto WHERE codigo = ?";
+
+        try (Connection con = Conexao.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, codigo);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new Produto(
+                        rs.getInt("id"),
+                        rs.getString("codigo"),
+                        rs.getString("descricao"),
+                        rs.getDouble("preco"),
+                        rs.getInt("estoque")
+                    );
+                }
+            }
+        }
+
+        return null;
+    }
+
     public List<Produto> buscarPorDescricao(String trecho) throws SQLException {
         List<Produto> lista = new ArrayList<>();
 
@@ -57,6 +80,35 @@ public class ProdutoDAO {
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, "%" + trecho + "%");
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Produto p = new Produto(
+                        rs.getInt("id"),
+                        rs.getString("codigo"),
+                        rs.getString("descricao"),
+                        rs.getDouble("preco"),
+                        rs.getInt("estoque")
+                    );
+
+                    lista.add(p);
+                }
+            }
+        }
+
+        return lista;
+    }
+
+    public List<Produto> listarEstoqueBaixo(int limite) throws SQLException {
+        List<Produto> lista = new ArrayList<>();
+
+        String sql = "SELECT id, codigo, descricao, preco, estoque "
+                   + "FROM produto WHERE estoque < ? ORDER BY estoque";
+
+        try (Connection con = Conexao.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, limite);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -89,35 +141,6 @@ public class ProdutoDAO {
         }
 
         return 0;
-    }
-
-    public List<Produto> listarEstoqueBaixo(int limite) throws SQLException {
-        List<Produto> lista = new ArrayList<>();
-
-        String sql = "SELECT id, codigo, descricao, preco, estoque "
-                   + "FROM produto WHERE estoque < ? ORDER BY estoque";
-
-        try (Connection con = Conexao.getConexao();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setInt(1, limite);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Produto p = new Produto(
-                        rs.getInt("id"),
-                        rs.getString("codigo"),
-                        rs.getString("descricao"),
-                        rs.getDouble("preco"),
-                        rs.getInt("estoque")
-                    );
-
-                    lista.add(p);
-                }
-            }
-        }
-
-        return lista;
     }
 
     public int atualizar(Produto p) throws SQLException {

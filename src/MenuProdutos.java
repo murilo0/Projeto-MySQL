@@ -1,4 +1,3 @@
-
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Scanner;
@@ -17,7 +16,7 @@ public class MenuProdutos {
             System.out.println();
             System.out.println("=== PRODUTOS — EMPRESA A ===");
             System.out.println("1-Cadastrar 2-Listar 3-Alterar 4-Excluir");
-            System.out.println("5-Valor do estoque 6-Estoque baixo 0-Sair");
+            System.out.println("5-Buscar por código 6-Estoque baixo 7-Valor do estoque 0-Sair");
 
             opcao = lerInteiro("Opção: ");
 
@@ -36,10 +35,13 @@ public class MenuProdutos {
                         excluir();
                         break;
                     case 5:
-                        valorTotalEstoque();
+                        buscarPorCodigo();
                         break;
                     case 6:
                         estoqueBaixo();
+                        break;
+                    case 7:
+                        valorTotalEstoque();
                         break;
                     case 0:
                         System.out.println("Fim do programa.");
@@ -81,6 +83,25 @@ public class MenuProdutos {
         System.out.println(produtos.size() + " produto(s).");
     }
 
+    static void buscarPorCodigo() throws SQLException {
+        String codigo = lerTexto("Digite o código do produto: ");
+
+        Produto p = dao.buscarPorCodigo(codigo);
+
+        if (p == null) {
+            System.out.println("Produto não encontrado.");
+        } else {
+            System.out.println();
+            System.out.println("=== PRODUTO ENCONTRADO ===");
+
+            System.out.println("ID: " + p.getId());
+            System.out.println("Código: " + p.getCodigo());
+            System.out.println("Descrição: " + p.getDescricao());
+            System.out.printf("Preço: R$ %.2f%n", p.getPreco());
+            System.out.println("Estoque: " + p.getEstoque());
+        }
+    }
+
     static void alterar() throws SQLException {
         int id = lerInteiro("ID do produto: ");
         String descricao = lerTexto("Nova descrição: ");
@@ -109,15 +130,6 @@ public class MenuProdutos {
         }
     }
 
-    static void valorTotalEstoque() throws SQLException {
-        double total = dao.valorTotalEstoque();
-
-        NumberFormat formato = NumberFormat.getCurrencyInstance(
-                new Locale("pt", "BR"));
-
-        System.out.println("Valor total do estoque: " + formato.format(total));
-    }
-
     static void estoqueBaixo() throws SQLException {
         int limite = lerInteiro("Mostrar produtos com estoque abaixo de: ");
 
@@ -131,16 +143,21 @@ public class MenuProdutos {
             return;
         }
 
-        System.out.printf("%-4s %-9s %-28s %10s %8s%n",
-                "ID", "Código", "Descrição", "Preço", "Estoque");
-
         for (Produto p : produtos) {
-            System.out.printf("%-4d %-9s %-28s %10.2f %8d%n",
-                    p.getId(), p.getCodigo(), p.getDescricao(),
-                    p.getPreco(), p.getEstoque());
+            System.out.printf("%-9s %-28s Estoque: %d%n",
+                    p.getCodigo(), p.getDescricao(), p.getEstoque());
         }
 
         System.out.println(produtos.size() + " produto(s) encontrado(s).");
+    }
+
+    static void valorTotalEstoque() throws SQLException {
+        double total = dao.valorTotalEstoque();
+
+        NumberFormat formato = NumberFormat.getCurrencyInstance(
+                new Locale("pt", "BR"));
+
+        System.out.println("Valor total do estoque: " + formato.format(total));
     }
 
     static String lerTexto(String pergunta) {
