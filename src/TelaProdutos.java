@@ -1,3 +1,4 @@
+
 import java.awt.Font;
 import java.sql.SQLException;
 import java.util.List;
@@ -6,7 +7,6 @@ import javax.swing.table.DefaultTableModel;
 
 public class TelaProdutos extends JFrame {
 
-    // 1. Componentes da tela
     JLabel lblTitulo = new JLabel("Cadastro de Produtos — Empresa A");
 
     JLabel lblCodigo = new JLabel("Código:");
@@ -21,6 +21,10 @@ public class TelaProdutos extends JFrame {
     JLabel lblEstoque = new JLabel("Estoque:");
     JTextField txtEstoque = new JTextField();
 
+    JLabel lblPesquisa = new JLabel("Pesquisar:");
+    JTextField txtPesquisa = new JTextField();
+
+    JButton btnPesquisar = new JButton("Pesquisar");
     JButton btnSalvar = new JButton("Salvar");
     JButton btnAlterar = new JButton("Alterar");
     JButton btnExcluir = new JButton("Excluir");
@@ -40,11 +44,10 @@ public class TelaProdutos extends JFrame {
     ProdutoDAO dao = new ProdutoDAO();
     int idSelecionado = 0;
 
-    // 2. Construtor: monta a tela
     public TelaProdutos() {
 
         setTitle("Cadastro de Produtos");
-        setSize(640, 430);
+        setSize(640, 450);
         setLayout(null);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -66,7 +69,11 @@ public class TelaProdutos extends JFrame {
         btnExcluir.setBounds(240, 130, 100, 30);
         btnLimpar.setBounds(350, 130, 100, 30);
 
-        rolagem.setBounds(20, 175, 580, 185);
+        lblPesquisa.setBounds(20, 175, 80, 25);
+        txtPesquisa.setBounds(100, 175, 350, 25);
+        btnPesquisar.setBounds(460, 175, 120, 25);
+
+        rolagem.setBounds(20, 215, 580, 165);
 
         add(lblTitulo);
         add(lblCodigo);
@@ -81,6 +88,9 @@ public class TelaProdutos extends JFrame {
         add(btnAlterar);
         add(btnExcluir);
         add(btnLimpar);
+        add(lblPesquisa);
+        add(txtPesquisa);
+        add(btnPesquisar);
         add(rolagem);
 
         tabela.getColumnModel().getColumn(0).setPreferredWidth(40);
@@ -93,27 +103,61 @@ public class TelaProdutos extends JFrame {
         btnAlterar.addActionListener(e -> alterar());
         btnExcluir.addActionListener(e -> excluir());
         btnLimpar.addActionListener(e -> limpar());
+        btnPesquisar.addActionListener(e -> pesquisar());
+
+        txtPesquisa.addActionListener(e -> pesquisar());
 
         tabela.getSelectionModel().addListSelectionListener(e -> selecionar());
 
         carregarTabela();
     }
 
-    // 3. Carregar os produtos na tabela
     private void carregarTabela() {
         try {
-            modelo.setRowCount(0);
+            mostrarProdutos(dao.listar());
+        } catch (SQLException e) {
+            mostrarErro(e);
+        }
+    }
 
-            List<Produto> produtos = dao.listar();
+    private void mostrarProdutos(List<Produto> produtos) {
+        modelo.setRowCount(0);
 
-            for (Produto p : produtos) {
-                modelo.addRow(new Object[] {
-                    p.getId(),
-                    p.getCodigo(),
-                    p.getDescricao(),
-                    String.format("%.2f", p.getPreco()),
-                    p.getEstoque()
-                });
+        for (Produto p : produtos) {
+            modelo.addRow(new Object[] {
+                p.getId(),
+                p.getCodigo(),
+                p.getDescricao(),
+                String.format("%.2f", p.getPreco()),
+                p.getEstoque()
+            });
+        }
+    }
+
+    private void pesquisar() {
+        try {
+            String trecho = txtPesquisa.getText().trim();
+
+            if (trecho.isEmpty()) {
+                carregarTabela();
+                return;
+            }
+
+            idSelecionado = 0;
+            txtCodigo.setEditable(true);
+            tabela.clearSelection();
+
+            txtCodigo.setText("");
+            txtDescricao.setText("");
+            txtPreco.setText("");
+            txtEstoque.setText("");
+
+            List<Produto> produtos = dao.buscarPorDescricao(trecho);
+
+            mostrarProdutos(produtos);
+
+            if (produtos.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Nenhum produto encontrado.");
             }
 
         } catch (SQLException e) {
@@ -121,7 +165,6 @@ public class TelaProdutos extends JFrame {
         }
     }
 
-    // 4. Selecionar um produto na tabela
     private void selecionar() {
         int linha = tabela.getSelectedRow();
 
@@ -137,7 +180,6 @@ public class TelaProdutos extends JFrame {
         }
     }
 
-    // 5. Ler os campos
     private Produto lerCampos() {
         try {
             String codigo = txtCodigo.getText().trim();
@@ -170,7 +212,6 @@ public class TelaProdutos extends JFrame {
         }
     }
 
-    // 6. Botão Salvar
     private void salvar() {
         Produto p = lerCampos();
 
@@ -186,7 +227,6 @@ public class TelaProdutos extends JFrame {
         }
     }
 
-    // 7. Botão Alterar
     private void alterar() {
         if (idSelecionado == 0) {
             JOptionPane.showMessageDialog(
@@ -211,7 +251,6 @@ public class TelaProdutos extends JFrame {
         }
     }
 
-    // 8. Botão Excluir
     private void excluir() {
         if (idSelecionado == 0) {
             JOptionPane.showMessageDialog(
@@ -241,7 +280,6 @@ public class TelaProdutos extends JFrame {
         }
     }
 
-    // 9. Limpar os campos
     private void limpar() {
         idSelecionado = 0;
 
@@ -250,13 +288,15 @@ public class TelaProdutos extends JFrame {
         txtDescricao.setText("");
         txtPreco.setText("");
         txtEstoque.setText("");
+        txtPesquisa.setText("");
 
         tabela.clearSelection();
+
+        carregarTabela();
 
         txtCodigo.requestFocus();
     }
 
-    // 10. Mostrar erros
     private void mostrarErro(SQLException e) {
         JOptionPane.showMessageDialog(
             this,
@@ -264,7 +304,6 @@ public class TelaProdutos extends JFrame {
         );
     }
 
-    // 11. Abrir a tela
     public static void main(String[] args) {
         TelaProdutos tela = new TelaProdutos();
         tela.setVisible(true);
